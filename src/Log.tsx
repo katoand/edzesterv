@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { addDays, fmt, highBP, iso, num, shortDate, uid } from './logic'
+import { P } from './program'
 import { updateDay, useStore } from './store'
+import type { Day } from './types'
 import { check, Field, Seg, Sheet } from './ui'
 
 export type LogKind = 'weight' | 'bp' | 'steps' | 'water' | 'sleep' | 'body'
@@ -12,9 +14,9 @@ export const BPWarning = () => <div className="alert"><b>Nagyon magas érték</b
 export function LogSheet({ kind, date: d0, onClose }: { kind: LogKind; date: string; onClose: () => void }) {
   const { state } = useStore(), today = iso(new Date())
   const [date, setDate] = useState(d0), d = state.days[date] ?? {}
-  return <Sheet title={kind === 'bp' ? 'Vérnyomás és pulzus' : kind === 'body' ? 'Derék- és mellbőség' : DEF[kind][0]} onClose={onClose}>
+  return <Sheet title={kind === 'bp' ? 'Vérnyomás és pulzus' : kind === 'body' ? bodyTitle() : DEF[kind][0]} onClose={onClose}>
     <div className="datenav"><button aria-label="Előző nap" onClick={() => setDate(addDays(date, -1))}>‹</button><span>{date === today ? 'Ma' : shortDate(date)}</span><button aria-label="Következő nap" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}>›</button></div>
-    {kind === 'bp' ? <BPForm key={date} date={date} /> : kind === 'body' ? <BodyForm key={date} date={date} waist={d.waist} chest={d.chest} onClose={onClose} /> : <One key={date} kind={kind} date={date} value={d[kind]} onClose={onClose} />}
+    {kind === 'bp' ? <BPForm key={date} date={date} /> : kind === 'body' ? <BodyForm key={date} date={date} day={d} onClose={onClose} /> : <One key={date} kind={kind} date={date} value={d[kind]} onClose={onClose} />}
   </Sheet>
 }
 function One({ kind, date, value, onClose }: { kind: keyof typeof DEF; date: string; value?: number; onClose: () => void }) {
@@ -28,12 +30,18 @@ function One({ kind, date, value, onClose }: { kind: keyof typeof DEF; date: str
     {value != null && <button type="button" className="txt wide" onClick={() => { updateDay(date, x => { delete x[kind] }); onClose() }}>Érték törlése</button>}
   </form>
 }
-function BodyForm({ date, waist, chest, onClose }: { date: string; waist?: number; chest?: number; onClose: () => void }) {
-  const [w, setW] = useState(str(waist)), [c, setC] = useState(str(chest)), [err, setErr] = useState('')
-  return <form onSubmit={e => { e.preventDefault(); const er = check('Derékbőség', w, 50, 220, true) ?? check('Mellbőség', c, 50, 220, true); if (er) return setErr(er)
-    updateDay(date, x => { const a = num(w), b = num(c); if (a == null) delete x.waist; else x.waist = a; if (b == null) delete x.chest; else x.chest = b }); onClose() }}>
-    <p className="muted">2 hetente, reggel, laza kilégzéskor mérd centivel.</p>
-    <Field label="Derékbőség" unit="cm" value={w} onChange={setW} /><Field label="Mellbőség" unit="cm" value={c} onChange={setC} />
+type Body = 'waist' | 'chest' | 'hip' | 'thigh'
+export const bodyFields = (): [Body, string][] => P.body === 'hip' ? [['waist', 'Derékbőség'], ['hip', 'Csípőbőség'], ['thigh', 'Combbőség']] : [['waist', 'Derékbőség'], ['chest', 'Mellbőség']]
+export const bodyTitle = () => P.body === 'hip' ? 'Derék, csípő, comb' : 'Derék- és mellbőség'
+function BodyForm({ date, day, onClose }: { date: string; day: Day; onClose: () => void }) {
+  const fs = bodyFields(), [v, setV] = useState(() => Object.fromEntries(fs.map(([k]) => [k, str(day[k])]))), [err, setErr] = useState('')
+  const save = () => {
+    for (const [k, l] of fs) { const e = check(l, v[k], 30, 220, true); if (e) return setErr(e) }
+    updateDay(date, x => { for (const [k] of fs) { const n = num(v[k]); if (n == null) delete x[k]; else x[k] = n } }); onClose()
+  }
+  return <form onSubmit={e => { e.preventDefault(); save() }}>
+    <p className="muted">2 hetente, reggel, laza kilégzéskor mérd centivel.{P.body === 'hip' && ' A csípőt a legszélesebb pontján, a combot a középső részén.'}</p>
+    {fs.map(([k, l]) => <Field key={k} label={l} unit="cm" value={v[k]} onChange={x => setV({ ...v, [k]: x })} />)}
     {err && <p className="err" role="alert">{err}</p>}<button className="big">Mentés</button></form>
 }
 function BPForm({ date }: { date: string }) {

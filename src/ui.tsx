@@ -65,7 +65,7 @@ export function Chart({ series, unit, dec = 1, height = 190, title }: { series: 
     </> : <p className="muted">Még nincs adat. Az első mérés után itt látod a trendet.</p>}
   </div>
 }
-export async function shareFile(name: string, type: string, text: string) {
+export async function shareFile(name: string, type: string, text: string | ArrayBuffer) {
   const file = new File([text], name, { type })
   if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove()

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { COOLDOWN, EXERCISES, WARMUP, type Exercise } from './plan'
+import type { Exercise } from './plan'
+import { P } from './program'
 import { addDays, advise, BANDS, DAYS, defaultVariant, diffDays, fmt, highBP, iso, kindOn, lastLog, loadLabel, loadOf, monday, num, setsFor, shortDate, targets, uid, type Advice } from './logic'
 import { update, useStore } from './store'
 import { beep, Check, Confirm, Seg, Sheet, unlockAudio, useNow } from './ui'
@@ -13,7 +14,7 @@ export function beginWorkout(kind: Kind, slot: string, week: number) {
   unlockAudio()
   update(s => {
     if (s.active) return
-    const ex = Object.fromEntries(EXERCISES[kind].map(e => [e.id, { variant: defaultVariant(week, e, s.settings!.equip), sets: [] }]))
+    const ex = Object.fromEntries(P.exercises[kind].map(e => [e.id, { variant: defaultVariant(week, e, s.settings!.equip), sets: [] }]))
     s.active = { id: uid(), date: iso(new Date()), slot, kind, week, ex, done: false, start: Date.now(), step: 0, restEnd: null, checks: {} }
   })
 }
@@ -32,21 +33,21 @@ export function Train({ open }: { open: (k: Kind, slot: string) => void }) {
     </section>
     <section className="card"><h2>Gyakorlatok</h2><div className="two"><button className="big soft" onClick={() => setShow('A')}>A nap</button><button className="big soft" onClick={() => setShow('B')}>B nap</button></div></section>
     <section className="card"><h2>Edzésnapló</h2>{log.length ? <ul className="rows">{log.map(w => <li key={w.id}><span><b>{w.kind} nap</b><small>{shortDate(w.date)} · {w.week}. hét{w.stopped ? ' · megszakítva' : ''}</small></span><button className="txt" onClick={() => setItem(w)}>Részletek</button></li>)}</ul> : <p className="muted">Az első edzésed után itt látod a sorozataidat.</p>}</section>
-    {show && <Sheet title={`${show} nap`} onClose={() => setShow(null)}>{EXERCISES[show].map(e => <div className="exinfo" key={e.id}><h3>{e.name}</h3><p>{e.fixed2 ? '2' : '2–3'} × {reps(e)} · pihenő {rest(e)}</p><dl><dt>1–4. hét</dt><dd>{e.early}</dd><dt>5. héttől</dt><dd>{e.late}</dd><dt>Ízületkímélő</dt><dd>{e.alt}</dd></dl></div>)}</Sheet>}
+    {show && <Sheet title={`${show} nap`} onClose={() => setShow(null)}>{P.exercises[show].map(e => <div className="exinfo" key={e.id}><h3>{e.name}</h3><p>{e.setsText ?? (e.fixed2 ? '2' : '2–3')} × {reps(e)} · pihenő {rest(e)}</p><dl><dt>1–4. hét</dt><dd>{e.early}</dd><dt>5. héttől</dt><dd>{e.late}</dd><dt>Ízületkímélő</dt><dd>{e.alt}</dd></dl></div>)}</Sheet>}
     {item && <LogItem w={item} onClose={() => setItem(null)} />}
   </>
 }
 function LogItem({ w, onClose }: { w: Workout; onClose: () => void }) {
   const [del, setDel] = useState(false)
   return <Sheet title={`${w.kind} nap, ${shortDate(w.date)}`} onClose={onClose}>
-    {EXERCISES[w.kind].map(e => { const l = w.ex[e.id]; return <div className="exinfo" key={e.id}><h3>{e.name}</h3>{l?.sets.length ? <><p className="muted">{vText(e, l.variant)}</p><p>{l.sets.map(s => `${s.reps}× ${loadLabel(s)} (RIR ${s.rir})`).join(' · ')}</p></> : <p className="muted">Nem rögzítettél sorozatot.</p>}</div> })}
+    {P.exercises[w.kind].map(e => { const l = w.ex[e.id]; return <div className="exinfo" key={e.id}><h3>{e.name}</h3>{l?.sets.length ? <><p className="muted">{vText(e, l.variant)}</p><p>{l.sets.map(s => `${s.reps}× ${loadLabel(s)} (RIR ${s.rir})`).join(' · ')}</p></> : <p className="muted">Nem rögzítettél sorozatot.</p>}</div> })}
     {del ? <><p>Biztosan törlöd ezt az edzést? Nem vonható vissza.</p><button className="big danger" onClick={() => { update(s => { s.workouts = s.workouts.filter(x => x.id !== w.id) }); onClose() }}>Edzés törlése</button></> : <button className="txt wide" onClick={() => setDel(true)}>Törlés a naplóból</button>}
   </Sheet>
 }
 
 const act = (f: (a: Active) => void) => update(s => { if (s.active) f(s.active) })
 export function Session({ close }: { close: () => void }) {
-  const { state } = useStore(), a = state.active!, [sick, setSick] = useState(false), [quit, setQuit] = useState(false), list = EXERCISES[a.kind]
+  const { state } = useStore(), a = state.active!, [sick, setSick] = useState(false), [quit, setQuit] = useState(false), list = P.exercises[a.kind]
   const now = useNow(a.restEnd != null), left = a.restEnd == null ? null : Math.ceil((a.restEnd - now) / 1000), rang = useRef<number | null>(null)
   useEffect(() => { if (left != null && left <= 0 && rang.current !== a.restEnd) { rang.current = a.restEnd; if (left > -5) beep() } }, [left, a.restEnd])
   useEffect(() => {
@@ -64,7 +65,7 @@ export function Session({ close }: { close: () => void }) {
   return <div className="session">
     <header><button className="txt" onClick={() => setQuit(true)}>Kilépés</button><span>{a.kind} nap{e && ` · ${a.step}/6`}</span><button className="sick" onClick={() => setSick(true)}>Rosszul vagyok</button></header>
     <div className="weeks steps" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} className={i < a.step ? 'past' : i === a.step ? 'now' : ''} />)}</div>
-    {e ? <Ex key={e.id} e={e} a={a} /> : <List title={a.step ? 'Levezetés' : 'Bemelegítés'} sub={a.step ? '5–6 perc, lassú pulzuscsökkentés' : '7–8 perc, fokozatos pulzusemelés'} items={a.step ? COOLDOWN : WARMUP} pre={a.step ? 'c' : 'w'} a={a} />}
+    {e ? <Ex key={e.id} e={e} a={a} /> : <List title={a.step ? 'Levezetés' : 'Bemelegítés'} sub={(a.step ? P.cool : P.warm)[0]} items={(a.step ? P.cool : P.warm)[1]} pre={a.step ? 'c' : 'w'} a={a} />}
     <div className="two nav">{a.step > 0 && <button className="big soft" onClick={() => step(a.step - 1)}>Vissza</button>}
       {a.step < 7 ? <button className={'big' + (e && a.ex[e.id].sets.length < setsFor(a.week, e) ? ' soft' : '')} onClick={() => step(a.step + 1)}>{a.step === 0 ? 'Első gyakorlat' : a.step === 6 ? 'Levezetés' : 'Következő gyakorlat'}</button> : <button className="big" onClick={() => { finish(false); close() }}>Edzés befejezése</button>}</div>
     {a.step === 7 && <p className="muted pad">{sets} sorozat rögzítve, {Math.max(1, Math.round((Date.now() - a.start) / 6e4))} perc.</p>}
@@ -76,7 +77,7 @@ function List({ title, sub, items, pre, a }: { title: string; sub: string; items
   return <><h1>{title}</h1><p className="muted">{sub}</p><section className="card">{items.map((x, i) => <Check key={i} on={!!a.checks[pre + i]} onChange={b => act(y => { y.checks[pre + i] = b })}>{x}</Check>)}</section></>
 }
 function Ex({ e, a }: { e: Exercise; a: Active }) {
-  const { state } = useStore(), l = a.ex[e.id], planned = setsFor(a.week, e), last = lastLog(state.workouts, e.id, l.variant), adv = advise(e, planned, last?.log ?? null)
+  const { state } = useStore(), l = a.ex[e.id], planned = setsFor(a.week, e), last = lastLog(state.workouts, e.id, l.variant), adv = advise(e, planned, last?.log ?? null, loadOf(a.week).minRir)
   const main = defaultVariant(a.week, e, state.settings!.equip), slow = a.week >= 7
   return <><h1>{e.name}</h1><p className="how">{vText(e, l.variant)}</p>
     <dl className="facts"><div><dt>Sorozat</dt><dd>{planned}</dd></div><div><dt>Ismétlés</dt><dd>{e.lo}–{e.hi}</dd>{e.side && <small>/{e.side}</small>}</div><div><dt>RIR</dt><dd>{loadOf(a.week).rirLabel}</dd></div><div><dt>Pihenő</dt><dd>{e.rest}</dd><small>{e.rest === e.restMax ? 'mp' : `–${e.restMax} mp`}</small></div></dl>

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -9,6 +9,7 @@ const sw = (): Plugin => ({
   generateBundle(_, bundle) {
     const files = ['./', ...Object.keys(bundle).filter(f => f !== 'index.html'), ...readdirSync('public')]
     const hash = createHash('sha1'); for (const k in bundle) { const b = bundle[k]; hash.update(k).update(b.type === 'chunk' ? b.code : b.source) }
+    for (const f of readdirSync('public')) hash.update(f).update(readFileSync('public/' + f))
     const v = hash.digest('hex').slice(0, 10)
     this.emitFile({ type: 'asset', fileName: 'sw.js', source: `const C='edzesterv-${v}',F=${JSON.stringify(files)}
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))})

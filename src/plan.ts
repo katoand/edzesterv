@@ -1,6 +1,6 @@
 // Generált fájl: scripts/gen.py készíti a scripts/terv.md alapján.
 export interface Meal { slot: string; double: boolean; name: string; desc: string; kcal: number; p: number; c: number; f: number }
-export interface Exercise { id: string; name: string; early: string; late: string; alt: string; lo: number; hi: number; side: string; rest: number; restMax: number; fixed2: boolean }
+export interface Exercise { id: string; name: string; early: string; late: string; alt: string; lo: number; hi: number; side: string; rest: number; restMax: number; fixed2: boolean; setsText?: string }
 export const MENU: Meal[][] = [
  [
   {
@@ -184,12 +184,12 @@ export const MENU: Meal[][] = [
   {
    "slot": "Ebéd",
    "double": true,
-   "name": "Darált pulykás tk. tészta",
-   "desc": "160 g sovány (7%) darált pulyka, 80 g tk. tészta (nyers), 200 g natúr passata, 20 g light sajt, 5 g olívaolaj",
-   "kcal": 664,
-   "p": 51.4,
+   "name": "Bolognai tk. tészta marhahússal",
+   "desc": "160 g sovány darált marhahús (5%), 80 g tk. tészta (nyers), 200 g natúr passata, 20 g light sajt, 5 g olívaolaj",
+   "kcal": 645,
+   "p": 53.1,
    "c": 62.2,
-   "f": 21.4
+   "f": 18.2
   },
   {
    "slot": "Uzsonna",
@@ -227,11 +227,11 @@ export const MENU: Meal[][] = [
    "slot": "Ebéd",
    "double": false,
    "name": "Péntekről előre elkészítve",
-   "desc": "160 g darált pulyka, 80 g tk. tészta, 200 g passata, 20 g light sajt, 5 g olaj",
-   "kcal": 664,
-   "p": 51.4,
+   "desc": "160 g sovány darált marhahús (5%), 80 g tk. tészta, 200 g passata, 20 g light sajt, 5 g olaj",
+   "kcal": 645,
+   "p": 53.1,
    "c": 62.2,
-   "f": 21.4
+   "f": 18.2
   },
   {
    "slot": "Uzsonna",
@@ -479,7 +479,7 @@ export const SHOPPING: { cat: string; items: string[] }[] = [
    "csirkemellfilé ~750 g",
    "pulykamellfilé ~150 g (vagy összesen 900 g csirkemell)",
    "sovány sertéskaraj ~350–400 g",
-   "sovány darált pulyka/csirke (7%) 400–500 g",
+   "sovány darált marhahús (legfeljebb 5% zsír) 320 g",
    "tilápia/tőkehalfilé ~220–250 g",
    "lazacfilé ~160 g",
    "natúr tonhalkonzerv 1 db (~112 g töltőtömeg)",

@@ -26,7 +26,7 @@ function App() {
   if (session && state.active) return <main>{banner}<Session close={() => { setSession(false); scrollTo(0, 0) }} /></main>
   return <><main key={iso(new Date())}>{banner}
     {state.active && <button className="resume" onClick={() => { setSession(true); scrollTo(0, 0) }}>Félbehagyott edzés: {state.active.kind} nap <b>Folytatás</b></button>}
-    {tab === 'ma' ? <Today go={go} startWorkout={start} backup={() => void doBackup(state).catch(() => {})} /> : tab === 'edzes' ? <Train open={start} /> : tab === 'etrend' ? <Food /> : tab === 'haladas' ? <Progress /> : <More />}</main>
+    {tab === 'ma' ? <Today go={go} startWorkout={start} backup={() => void doBackup(state).catch(() => {})} /> : tab === 'edzes' ? <Train open={start} /> : tab === 'etrend' ? <Food key={state.settings.who} /> : tab === 'haladas' ? <Progress /> : <More />}</main>
     <nav className="tabs" aria-label="Fő menü">{TABS.map(([k, l]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={I[k]} /></svg>{l}</button>)}</nav></>
 }
 class Guard extends Component<{ children: ReactNode }, { bad: boolean }> {

@@ -30,7 +30,7 @@ out=dict(MENU=menu,EXERCISES=ex,WARMUP=warm,COOLDOWN=cool,SHOPPING=shop,LABS=li(
 types={'MENU':'Meal[][]','EXERCISES':"Record<'A' | 'B', Exercise[]>",'SHOPPING':'{ cat: string; items: string[] }[]'}
 s='''// Generált fájl: scripts/gen.py készíti a scripts/terv.md alapján.
 export interface Meal { slot: string; double: boolean; name: string; desc: string; kcal: number; p: number; c: number; f: number }
-export interface Exercise { id: string; name: string; early: string; late: string; alt: string; lo: number; hi: number; side: string; rest: number; restMax: number; fixed2: boolean }
+export interface Exercise { id: string; name: string; early: string; late: string; alt: string; lo: number; hi: number; side: string; rest: number; restMax: number; fixed2: boolean; setsText?: string }
 '''
 for k,v in out.items(): s+=f'export const {k}: {types.get(k,"string[]")} = {json.dumps(v,ensure_ascii=False,indent=1)}\n'
 open(here+'/../src/plan.ts','w').write(s)

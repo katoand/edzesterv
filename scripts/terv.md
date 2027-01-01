@@ -138,6 +138,7 @@ RIR 2 = a sorozat végén marad 2 tiszta ismétlés.
 **Ülő munka szünet:** 50–60 percenként felállás 2–3 percre, séta, 10 vállkörzés, 10 laza guggolás.
 
 ## Mintaétrend (7 nap)
+A pénteki és szombati ebéd darált pulykája helyett marhahús szerepel (160 g, 5% zsír: kb. 210 kcal, 34 g F, 8 g ZS), a két étkezés értékei ehhez igazítva.
 A konzerv babot, tonhalat és savanyú káposztát mindig öblítsd át hideg vízben. Fűszerezés só helyett: fokhagyma, fűszerpaprika, bors, oregánó, bazsalikom, kömény, kapor, citromlé. Rövidítés: tk. = teljes kiőrlésű. A hétfői, szerdai és pénteki ebédből 2 adag készül, a másik a következő napi ebéd.
 
 | Nap | Étkezés | Étel és adag | kcal | F | SZ | ZS |
@@ -159,11 +160,11 @@ A konzerv babot, tonhalat és savanyú káposztát mindig öblítsd át hideg v�
 | Csütörtök | Uzsonna | Sós uzsonna: 150 g cottage cheese, 50 g tk. kenyér, 150 g paprika és uborka | 291 | 25,5 | 33,0 | 5,4 |
 | Csütörtök | Vacsora | Citromos hal tepsis édesburgonyával: 220 g tilápia/tőkehalfilé, 200 g édesburgonya, 200 g párolt zöldbab, 15 g olívaolaj | 565 | 49,0 | 50,0 | 18,9 |
 | Péntek | Reggeli | Sajtos-sonkás reggeli főtt tojással: 100 g tk. kenyér, 80 g csirkemellsonka, 40 g light sajt, 1 főtt tojás, 200 g zöldség | 563 | 48,0 | 53,7 | 16,0 |
-| Péntek | Ebéd (2×) | Darált pulykás tk. tészta: 160 g sovány (7%) darált pulyka, 80 g tk. tészta (nyers), 200 g natúr passata, 20 g light sajt, 5 g olívaolaj | 664 | 51,4 | 62,2 | 21,4 |
+| Péntek | Ebéd (2×) | Bolognai tk. tészta marhahússal: 160 g sovány darált marhahús (5%), 80 g tk. tészta (nyers), 200 g natúr passata, 20 g light sajt, 5 g olívaolaj | 645 | 53,1 | 62,2 | 18,2 |
 | Péntek | Uzsonna | Skyr bogyós gyümölccsel: 200 g natúr Skyr, 100 g bogyós gyümölcs, 15 g sótlan tökmag | 255 | 26,3 | 20,3 | 7,0 |
 | Péntek | Vacsora | Magyaros lecsó tojással (szalonna nélkül): 300 g lecsóalap, 3 M-es tojás, 50 g csirkemellsonka, 5 g repceolaj, 80 g tk. kenyér | 612 | 44,2 | 50,6 | 25,4 |
 | Szombat | Reggeli | Cukormentes zab-túró palacsinta: 50 g zabpehely, 150 g túró, 2 M-es tojás, 5 g repceolaj, tetejére 100 g bogyós gyümölcs + 50 g Skyr | 599 | 49,5 | 48,3 | 22,2 |
-| Szombat | Ebéd | Péntekről előre elkészítve: 160 g darált pulyka, 80 g tk. tészta, 200 g passata, 20 g light sajt, 5 g olaj | 664 | 51,4 | 62,2 | 21,4 |
+| Szombat | Ebéd | Péntekről előre elkészítve: 160 g sovány darált marhahús (5%), 80 g tk. tészta, 200 g passata, 20 g light sajt, 5 g olaj | 645 | 53,1 | 62,2 | 18,2 |
 | Szombat | Uzsonna | Alma mandulával: 150 g natúr Skyr, 1 alma (150 g), 15 g sótlan mandula | 268 | 20,0 | 27,5 | 8,5 |
 | Szombat | Vacsora | Tepsis csirke bulgurral és tzatzikivel: 160 g csirkemell, 70 g bulgur (nyers), 150 g uborka + 80 g görög joghurt (2–3%), 5 g olívaolaj | 564 | 52,3 | 58,3 | 11,2 |
 | Vasárnap | Reggeli | Humuszos pirítós tükörtojással: 2 M-es tojás, 5 g olívaolaj, 100 g tk. kenyér, 40 g natúr humusz, 200 g paradicsom/retek/saláta | 604 | 30,2 | 59,0 | 26,9 |
@@ -171,10 +172,10 @@ A konzerv babot, tonhalat és savanyú káposztát mindig öblítsd át hideg v�
 | Vasárnap | Uzsonna | Könnyű körözött: 150 g túró + 40 g görög joghurt (paprika, kömény, lilahagyma), 50 g tk. kenyér, 100 g paprika/uborka | 311 | 31,4 | 32,9 | 5,0 |
 | Vasárnap | Vacsora | Grillezett csirkemell-saláta: 200 g csirkemell, 200 g főtt burgonya, 200 g vegyes zöldség, 5 g olívaolaj, 50 g görög joghurt öntet | 514 | 57,0 | 46,0 | 10,1 |
 
-Ellenőrző napi összegek (kcal): hétfő 2 102, kedd 2 119, szerda 2 112, csütörtök 2 114, péntek 2 094, szombat 2 095, vasárnap 2 132.
+Ellenőrző napi összegek (kcal): hétfő 2 102, kedd 2 119, szerda 2 112, csütörtök 2 114, péntek 2 075, szombat 2 076, vasárnap 2 132.
 
 ### Cserelista (soronként egymással cserélhető)
-- 160 g csirkemell ↔ 160 g pulykamell ↔ 200 g tőkehal/tilápia ↔ 130 g sovány sertéskaraj ↔ 125 g natúr tonhal
+- 160 g csirkemell ↔ 160 g pulykamell ↔ 200 g tőkehal/tilápia ↔ 130 g sovány sertéskaraj ↔ 125 g natúr tonhal ↔ 160 g sovány darált marhahús (5%)
 - 150 g zsírszegény túró ↔ 200 g natúr Skyr ↔ 180 g cottage cheese ↔ 30 g tejsavófehérje vízzel
 - 80 g basmati rizs (nyers) ↔ 80 g bulgur/kuszkusz/tk. tészta ↔ 350 g burgonya ↔ 300 g édesburgonya ↔ 100 g tk. kenyér
 - 15 g sótlan mandula ↔ 15 g sótlan dió ↔ 18 g sótlan tökmag ↔ 10 g (1 ek) olívaolaj
@@ -183,7 +184,7 @@ Ellenőrző napi összegek (kcal): hétfő 2 102, kedd 2 119, szerda 2 112, csü
 Ha a recept mennyisége eltér a listáétól, arányosan számold át.
 
 ### Heti bevásárlólista (1 fő)
-- **Hús, hal, tojás:** csirkemellfilé ~750 g; pulykamellfilé ~150 g (vagy összesen 900 g csirkemell); sovány sertéskaraj ~350–400 g; sovány darált pulyka/csirke (7%) 400–500 g; tilápia/tőkehalfilé ~220–250 g; lazacfilé ~160 g; natúr tonhalkonzerv 1 db (~112 g töltőtömeg); csirkemellsonka (90%+ hús) 300 g; M-es tojás 14 db
+- **Hús, hal, tojás:** csirkemellfilé ~750 g; pulykamellfilé ~150 g (vagy összesen 900 g csirkemell); sovány sertéskaraj ~350–400 g; sovány darált marhahús (legfeljebb 5% zsír) 320 g; tilápia/tőkehalfilé ~220–250 g; lazacfilé ~160 g; natúr tonhalkonzerv 1 db (~112 g töltőtömeg); csirkemellsonka (90%+ hús) 300 g; M-es tojás 14 db
 - **Tejtermék:** zsírszegény túró (0,5–1,5%) 750 g; natúr Skyr 800–1 000 g; natúr görög joghurt (2–3%) 200 g; natúr cottage cheese 300 g; light trappista vagy mozzarella 125–150 g; 1,5% tej 1 l
 - **Pékáru, gabona, konzerv:** tk. kenyér 700 g; tk. tortilla 1 csomag; zabpehely 500 g; basmati rizs 500 g; bulgur 500 g; tk. tészta 500 g; vörösbab-konzerv 1 kicsi; natúr humusz 150–200 g; natúr, sószegény passata 500 ml
 - **Zöldség, gyümölcs:** burgonya 1 kg; édesburgonya ~200 g; brokkoli+répa keverék 500 g; zöldbab 200 g; cukkini+spenót ~250 g; savanyú káposzta 400–500 g; paradicsom ~600 g; TV-paprika ~600 g; kígyóuborka 2 db; saláta/rukkola 2 db; retek; hagyma; fokhagyma; alma 3 db; banán 2 db; fagyasztott bogyós gyümölcs 300 g; citrom 2–3 db

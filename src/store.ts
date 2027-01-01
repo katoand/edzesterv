@@ -1,17 +1,18 @@
 import { get, set } from 'idb-keyval'
 import { useSyncExternalStore } from 'react'
-import { empty } from './logic'
+import { empty, migrate } from './logic'
+import { setWho } from './program'
 import type { Day, State } from './types'
 
 const KEY = 'edzesterv'
 let state: State = empty(), error = ''
 let snap = { state, error }
 const subs = new Set<() => void>()
-const emit = () => { snap = { state, error }; subs.forEach(f => f()) }
+const emit = () => { setWho(state.settings?.who ?? 'ferj'); snap = { state, error }; subs.forEach(f => f()) }
 
 export async function load() {
   const s = await get<State>(KEY)
-  if (s) state = { ...empty(), ...s }
+  if (s) state = migrate(s)
   emit()
   void navigator.storage?.persist?.()
 }

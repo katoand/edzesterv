@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { EXERCISES } from './plan'
+import { P } from './program'
 import { addDays, BANDS, diffDays, fmt, iso, lastLog, monday, plannedWeight, plateau, rolling, shortDate, targets, weekAvg } from './logic'
-import { LogSheet, type LogKind } from './Log'
+import { bodyFields, bodyTitle, LogSheet, type LogKind } from './Log'
 import { update, useStore } from './store'
 import { Chart, Seg, shareFile } from './ui'
 import type { State } from './types'
 
-const BLUE = 'var(--s1)', ORANGE = 'var(--s2)', GREY = 'var(--s0)'
+const BLUE = 'var(--s1)', ORANGE = 'var(--s2)', THIRD = 'var(--s3)', GREY = 'var(--s0)'
 export function Progress() {
   const { state } = useStore(), today = iso(new Date()), [span, setSpan] = useState<number>(56), [log, setLog] = useState<LogKind | null>(null), s = state.settings!
   const from = span ? addDays(today, -span) : '0000', keys = Object.keys(state.days).filter(k => k >= from && k <= today).sort()
@@ -21,10 +21,10 @@ export function Progress() {
     <PlateauCard s={state} today={today} measure={() => setLog('body')} />
     <Seg label="Időszak" value={span} onChange={setSpan} options={[[28, '4 hét'], [56, '8 hét'], [0, 'Mind']]} />
     <section className="card"><h2>Testsúly</h2><Chart title="Testsúly alakulása a tervhez képest" unit="kg" height={230} series={[{ name: 'Terv', color: GREY, pts: plan, dash: true }, { name: 'Napi mérés', color: BLUE, pts: weights, dots: true }, { name: '7 napos átlag', color: BLUE, pts: roll }]} />
-      <h3>Heti átlagok</h3>{weeks.length ? <table><thead><tr><th>Hét</th><th>Átlag</th><th>Változás</th></tr></thead><tbody>{weeks.map(w => { const p = weekAvg(state.days, addDays(w.monday, -7)).avg; return <tr key={w.monday}><td>{shortDate(w.monday)}</td><td>{w.avg == null ? <span className="muted">kevés adat ({w.n}/4)</span> : fmt(w.avg, 1) + ' kg'}</td><td>{w.avg != null && p != null ? (w.avg - p > 0.04 ? '+' : '') + fmt(w.avg - p, 1) + ' kg' : '–'}</td></tr> })}</tbody></table> : <p className="muted">Az átlaghoz hetente legalább 4 mérés kell.</p>}<p className="muted">Jó ütem: hetente 0,4–0,8 kg csökkenés.</p></section>
-    <section className="card"><div className="head"><h2>Derék- és mellbőség</h2><button className="txt" onClick={() => setLog('body')}>Rögzítés</button></div><Chart title="Derék- és mellbőség" unit="cm" series={[{ name: 'Derék', color: BLUE, pts: pick(k => state.days[k].waist) }, { name: 'Mell', color: ORANGE, pts: pick(k => state.days[k].chest) }]} /></section>
+      <h3>Heti átlagok</h3>{weeks.length ? <table><thead><tr><th>Hét</th><th>Átlag</th><th>Változás</th>{P.who === 'feleseg' && <th>4 hete</th>}</tr></thead><tbody>{weeks.map(w => { const p = weekAvg(state.days, addDays(w.monday, -7)).avg; return <tr key={w.monday}><td>{shortDate(w.monday)}</td><td>{w.avg == null ? <span className="muted">kevés adat ({w.n}/4)</span> : fmt(w.avg, 1) + ' kg'}</td><td>{w.avg != null && p != null ? (w.avg - p > 0.04 ? '+' : '') + fmt(w.avg - p, 1) + ' kg' : '–'}</td>{P.who === 'feleseg' && <td>{(v => v == null ? '–' : fmt(v, 1) + ' kg')(weekAvg(state.days, addDays(w.monday, -28)).avg)}</td>}</tr> })}</tbody></table> : <p className="muted">Az átlaghoz hetente legalább 4 mérés kell.</p>}<p className="muted">Jó ütem: hetente {P.rate} kg csökkenés.{P.who === 'feleseg' && ' A ciklus 1–2 kg vízingadozást okozhat, ezért a 4 héttel korábbi értéket is nézd.'}</p></section>
+    <section className="card"><div className="head"><h2>{bodyTitle()}</h2><button className="txt" onClick={() => setLog('body')}>Rögzítés</button></div><Chart title={bodyTitle()} unit="cm" series={bodyFields().map(([f, l], i) => ({ name: l.replace('bőség', ''), color: [BLUE, ORANGE, THIRD][i], pts: pick(k => state.days[k][f]) }))} /></section>
     <section className="card"><div className="head"><h2>Vérnyomás</h2><button className="txt" onClick={() => setLog('bp')}>Rögzítés</button></div><Chart title="Vérnyomás napi átlaga" unit="Hgmm" dec={0} series={[{ name: 'Felső', color: BLUE, pts: bp('sys') }, { name: 'Alsó', color: ORANGE, pts: bp('dia') }]} /><h3>Pulzus</h3><Chart title="Pulzus napi átlaga" unit="/perc" dec={0} height={130} series={[{ name: 'Pulzus', color: BLUE, pts: bp('pulse') }]} /></section>
-    <Report s={state} today={today} />
+    {P.bp && <Report s={state} today={today} />}
     <Strength s={state} />
     <section className="card"><h2>Lépések</h2><Chart title="Napi lépésszám" unit="lépés" dec={0} height={150} series={[{ name: 'Lépés', color: BLUE, pts: pick(k => state.days[k].steps) }]} /><h2>Alvás</h2><Chart title="Alvás óraszáma" unit="óra" height={150} series={[{ name: 'Alvás', color: BLUE, pts: pick(k => state.days[k].sleep) }]} /></section>
     {log && <LogSheet kind={log} date={today} onClose={() => setLog(null)} />}</>
@@ -33,13 +33,13 @@ function PlateauCard({ s, today, measure }: { s: State; today: string; measure: 
   const p = plateau(s, today); if (p.kind === 'none') return null
   const t = targets(s, today), set = (k: number, st: number) => update(x => { x.adj = { kcal: x.adj.kcal + k, steps: x.adj.steps + st, date: today } })
   return <section className="card"><h2>{p.weeks} hete nem csökken az átlagsúlyod</h2>
-    {p.kind === 'water' ? <p>A derékbőséged közben {fmt(-p.waist!, 1)} cm-rel csökkent, tehát zsírt vesztettél, csak vizet tart vissza a szervezeted (sósabb nap, izomláz, stressz). Ne változtass semmin még 1 hétig.</p>
-      : p.kind === 'real' ? <><p>A derékbőséged sem csökkent érdemben, ez valódi plató. Ha a rejtett kalóriákat már kizártad, válassz egyetlen apró korrekciót. A 165 g fehérje nem változik.</p><button className="big" onClick={() => set(0, 1000)}>Napi +1 000 lépés</button>{t.kcal[0] - 100 >= 1850 && <button className="big soft" onClick={() => set(-100, 0)}>Napi −100 kcal</button>}</>
-        : <><p>Először nézd át a rejtett kalóriákat: mérés nélküli olaj a serpenyőben, tej vagy cukor a kávéban, „egy marék” mag, hétvégi csipegetés. Ezek együtt könnyen napi 150–300 kcal-t jelentenek.</p><p>{p.waist == null ? 'Mérd meg a derékbőségedet is: ebből derül ki, hogy tényleg megálltál-e.' : 'A derékbőséged még nem mutat egyértelmű csökkenést. Egy hét múlva újra megnézzük.'}</p><button className="big soft" onClick={measure}>Derékbőség rögzítése</button></>}
+    {p.kind === 'water' ? <p>A centiben mért méreted közben {fmt(-p.waist!, 1)} cm-rel csökkent, tehát zsírt vesztettél, csak vizet tart vissza a szervezeted (sósabb nap, izomláz, stressz). Ne változtass semmin még 1 hétig.</p>
+      : p.kind === 'real' ? <><p>A centik sem csökkentek érdemben, ez valódi plató. Ha a rejtett kalóriákat már kizártad, válassz egyetlen apró korrekciót. A {t.p} g fehérje nem változik.</p><button className="big" onClick={() => set(0, 1000)}>Napi +1 000 lépés</button>{t.kcal[0] - 100 >= P.floor && <button className="big soft" onClick={() => set(-100, 0)}>Napi −100 kcal</button>}</>
+        : <><p>Először nézd át a rejtett kalóriákat: mérés nélküli olaj a serpenyőben, tej vagy cukor a kávéban, „egy marék” mag, hétvégi csipegetés. Ezek együtt könnyen napi 150–300 kcal-t jelentenek.</p><p>{p.waist == null ? 'Mérd meg a centiket is: ebből derül ki, hogy tényleg megálltál-e.' : 'A centik még nem mutatnak egyértelmű csökkenést. Egy hét múlva újra megnézzük.'}</p><button className="big soft" onClick={measure}>Centik rögzítése</button></>}
   </section>
 }
 function Strength({ s }: { s: State }) {
-  const ids = [...EXERCISES.A, ...EXERCISES.B], [id, setId] = useState('A1'), ws = s.workouts.filter(w => w.ex[id]?.sets.length).sort((a, b) => a.start - b.start), cur = ws[ws.length - 1]?.ex[id].variant, l = cur ? lastLog(s.workouts, id, cur)!.log : null
+  const ids = [...P.exercises.A, ...P.exercises.B], [id, setId] = useState('A1'), ws = s.workouts.filter(w => w.ex[id]?.sets.length).sort((a, b) => a.start - b.start), cur = ws[ws.length - 1]?.ex[id].variant, l = cur ? lastLog(s.workouts, id, cur)!.log : null
   const same = ws.filter(w => w.ex[id].variant === cur), kg = l ? l.sets[0].band < 0 : false, usable = same.filter(w => (w.ex[id].sets[0].band < 0) === kg)
   const avg = (w: typeof ws[0]) => w.ex[id].sets.reduce((a, x) => a + x.reps, 0) / w.ex[id].sets.length
   return <section className="card"><h2>Erőszint</h2><label className="field"><span>Gyakorlat</span><select value={id} onChange={e => setId(e.target.value)}>{ids.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>
