@@ -3,6 +3,7 @@ import type { Meal } from './plan'
 import { P, PROGRAMS, SEPARATE, SHOPPING } from './program'
 import { addDays, cookRows, DAYS, dow, eatenOn, fmt, isLeftover, iso, mealParts, menuOn, monday, num, range, shortDate, sumMacros, SLOTS, SWAPS, swapLabel, swapsOn, targets, uid, type Swap } from './logic'
 import { update, updateDay, useStore } from './store'
+import { CookTable, RecipeSheet } from './RecipeView'
 import { Bar, check, Check, Field, Seg, Sheet } from './ui'
 
 export function MealRow({ meal, date }: { meal: Meal; date: string }) {
@@ -14,12 +15,14 @@ export function MealRow({ meal, date }: { meal: Meal; date: string }) {
   </div>
 }
 function MealSheet({ meal, date, onClose }: { meal: Meal; date: string; onClose: () => void }) {
-  const { state } = useStore(), sw = swapsOn(state.days, date, meal), [pick, setPick] = useState<Swap | null>(null), kb = Object.keys(sw).length ? 'kb. ' : ''
+  const { state } = useStore(), sw = swapsOn(state.days, date, meal), [pick, setPick] = useState<Swap | null>(null), slot = SLOTS.indexOf(meal.slot), [rec, setRec] = useState(false), kb = Object.keys(sw).length ? 'kb. ' : ''
   const choose = (s: Swap, i: number) => { updateDay(date, x => { const m = ((x.swaps ??= {})[meal.slot] ??= {}); if (i === s.item && !isLeftover(dow(date), SLOTS.indexOf(meal.slot))) delete m[s.key]; else m[s.key] = i }); setPick(null) }
+  if (rec) return <RecipeSheet key="r" date={date} slot={slot} both={false} onClose={() => setRec(false)} />
   return <Sheet title={meal.name} onClose={onClose}>
     {meal.double && <p className="tag">2 adagot készíts: a másik a holnapi ebéd.</p>}
     <p className="recipe">{mealParts(meal.desc, sw).map((p, i) => p.swap ? <button key={i} aria-expanded={pick?.key === p.swap.key} className={p.swapped ? 'on' : ''} onClick={() => setPick(pick?.key === p.swap!.key ? null : p.swap!)}>{p.text}</button> : <span key={i}>{p.text}</span>)}</p>
     {pick ? <div className="pick"><p>Mire cseréled?</p>{SWAPS[pick.group].items.map((_, i) => { const cur = (sw[pick.key] ?? pick.item) === i; return <button key={i} aria-pressed={cur} onClick={() => choose(pick, i)}>{i === pick.item ? `${swapLabel(pick, i)} (eredeti)` : swapLabel(pick, i)}</button> })}</div> : <p className="muted">Az aláhúzott hozzávalók koppintással cserélhetők.</p>}
+    <button className="big" onClick={() => setRec(true)}>{isLeftover(dow(date), slot) ? 'Melegítés' : 'Elkészítés'}</button>
     {/tonhal|bab|káposzta/i.test(meal.desc) && !/zöldbab/i.test(meal.desc) && <p className="muted">A konzerv babot, tonhalat és savanyú káposztát öblítsd át hideg vízben.</p>}
     <dl className="macros"><div><dt>Kalória</dt><dd>{kb}{fmt(meal.kcal)} kcal</dd></div><div><dt>Fehérje</dt><dd>{kb}{fmt(meal.p, 1)} g</dd></div><div><dt>Szénhidrát</dt><dd>{kb}{fmt(meal.c, 1)} g</dd></div><div><dt>Zsír</dt><dd>{kb}{fmt(meal.f, 1)} g</dd></div></dl>
   </Sheet>
@@ -46,14 +49,16 @@ export function Food() {
   </>
 }
 function Cook({ date }: { date: string }) {
-  const { state } = useStore(), day = dow(date), h = targets(state, date, PROGRAMS.ferj), f = targets(state, date, PROGRAMS.feleseg)
+  const [rec, setRec] = useState<number | null>(null), { state } = useStore(), day = dow(date), h = targets(state, date, PROGRAMS.ferj), f = targets(state, date, PROGRAMS.feleseg)
   return <><p className="muted pad">Napi keret: férj {range(h.kcal)}, feleség {range(f.kcal)} kcal. Az adagok a mintaétrendhez (kb. 2 110 és 1 450 kcal) tartoznak.{(h.isBreak || f.isBreak) && ' Diet break héten több köret kerülhet a tányérra.'}</p>
     {menuOn(date).map((m, i) => { const left = isLeftover(day, i), rows = cookRows(state.days, date, i)
       return <section className="card cook" key={m.slot}><p className="muted">{m.slot}</p><h2>{left ? menuOn(addDays(date, -1))[i].name : m.name}</h2>
         {m.double ? <p className="tag">Két napra főzz: 4 adag. A holnapi ebédet dobozold el.</p> : left ? <p className="tag">Tegnap elkészült, csak melegíteni kell.</p> : null}
-        <table><thead><tr><th>Hozzávaló</th>{!left && <th>Együtt</th>}<th>Férj</th><th>Feleség</th></tr></thead><tbody>{rows.map(r => <tr key={r.name}><td>{r.name}{r.swapped && <em>csere</em>}</td>{!left && <td><b>{r.sum}</b></td>}<td>{r.h}</td><td>{r.w}</td></tr>)}</tbody></table>
+        <CookTable rows={rows} sum={!left} />
+        <button className="big soft" onClick={() => setRec(i)}>{left ? 'Melegítés' : 'Elkészítés'}</button>
         <p className="muted">{SEPARATE(day, i) ? 'Külön kimérve, személyenként.' : 'Az egy edényben készült ételt tálaláskor kb. 60/40 arányban oszd el: 60% férj, 40% feleség.'}{m.double && ' A férj és a feleség oszlopa egy napi adag.'}</p></section> })}
-    <p className="muted pad">Hozzávalót a Saját menüm nézetben cserélhetsz; itt mindkét adag átszámolódik. A két telefon nem látja egymás cseréit, ezért a főző telefonján állítsátok be.</p></>
+    <p className="muted pad">Hozzávalót a Saját menüm nézetben cserélhetsz; itt mindkét adag átszámolódik. A két telefon nem látja egymás cseréit, ezért a főző telefonján állítsátok be.</p>
+    {rec !== null && <RecipeSheet date={date} slot={rec} both onClose={() => setRec(null)} />}</>
 }
 function AddFood({ date, onClose }: { date: string; onClose: () => void }) {
   const { state } = useStore(), [v, setV] = useState({ name: '', kcal: '', p: '', c: '', f: '' }), [fav, setFav] = useState(false), [err, setErr] = useState('')

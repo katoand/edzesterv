@@ -83,3 +83,13 @@ export function useNow(active: boolean) {
   useEffect(() => { if (!active) return; const f = () => setN(Date.now()); f(); const i = setInterval(f, 250); document.addEventListener('visibilitychange', f); return () => { clearInterval(i); document.removeEventListener('visibilitychange', f) } }, [active])
   return n
 }
+/** Ébren tartja a képernyőt, ahol a böngésző engedi. */
+export function useWakeLock(on: boolean) {
+  useEffect(() => {
+    if (!on) return
+    let lock: WakeLockSentinel | null = null, off = false
+    const ask = async () => { try { if (!document.hidden && !off) { const l = await navigator.wakeLock?.request('screen'); if (off) void l?.release(); else lock = l ?? null } } catch { /* nem támogatott */ } }
+    void ask(); document.addEventListener('visibilitychange', ask)
+    return () => { off = true; document.removeEventListener('visibilitychange', ask); void lock?.release() }
+  }, [on])
+}

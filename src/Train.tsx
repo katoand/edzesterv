@@ -3,7 +3,10 @@ import type { Exercise } from './plan'
 import { P } from './program'
 import { addDays, advise, BANDS, DAYS, defaultVariant, diffDays, fmt, highBP, iso, kindOn, lastLog, loadLabel, loadOf, monday, num, setsFor, shortDate, targets, uid, type Advice } from './logic'
 import { update, useStore } from './store'
-import { beep, Check, Confirm, Seg, Sheet, unlockAudio, useNow } from './ui'
+import { beep, Check, Confirm, Seg, Sheet, unlockAudio, useNow, useWakeLock } from './ui'
+import { guideFor, guideOfText, type Guide } from './guide'
+import { ExVariant, GuideSheet, Moves } from './GuideView'
+import { Figure } from './figure'
 import type { Active, Kind, SetLog, Variant, Workout } from './types'
 
 export const vText = (e: Exercise, v: Variant) => v === 'early' ? e.early : v === 'late' ? e.late : e.alt
@@ -33,7 +36,7 @@ export function Train({ open }: { open: (k: Kind, slot: string) => void }) {
     </section>
     <section className="card"><h2>Gyakorlatok</h2><div className="two"><button className="big soft" onClick={() => setShow('A')}>A nap</button><button className="big soft" onClick={() => setShow('B')}>B nap</button></div></section>
     <section className="card"><h2>Edzésnapló</h2>{log.length ? <ul className="rows">{log.map(w => <li key={w.id}><span><b>{w.kind} nap</b><small>{shortDate(w.date)} · {w.week}. hét{w.stopped ? ' · megszakítva' : ''}</small></span><button className="txt" onClick={() => setItem(w)}>Részletek</button></li>)}</ul> : <p className="muted">Az első edzésed után itt látod a sorozataidat.</p>}</section>
-    {show && <Sheet title={`${show} nap`} onClose={() => setShow(null)}>{P.exercises[show].map(e => <div className="exinfo" key={e.id}><h3>{e.name}</h3><p>{e.setsText ?? (e.fixed2 ? '2' : '2–3')} × {reps(e)} · pihenő {rest(e)}</p><dl><dt>1–4. hét</dt><dd>{e.early}</dd><dt>5. héttől</dt><dd>{e.late}</dd><dt>Ízületkímélő</dt><dd>{e.alt}</dd></dl></div>)}</Sheet>}
+    {show && <Sheet title={`${show} nap`} onClose={() => setShow(null)}>{P.exercises[show].map(e => <div className="exinfo" key={e.id}><h3>{e.name}</h3><p>{e.setsText ?? (e.fixed2 ? '2' : '2–3')} × {reps(e)} · pihenő {rest(e)}</p><ExVariant e={e} v="early" label="1–4. hét" text={e.early} /><ExVariant e={e} v="late" label="5. héttől" text={e.late} /><ExVariant e={e} v="alt" label="Ízületkímélő" text={e.alt} /></div>)}</Sheet>}
     {item && <LogItem w={item} onClose={() => setItem(null)} />}
   </>
 }
@@ -50,12 +53,7 @@ export function Session({ close }: { close: () => void }) {
   const { state } = useStore(), a = state.active!, [sick, setSick] = useState(false), [quit, setQuit] = useState(false), list = P.exercises[a.kind]
   const now = useNow(a.restEnd != null), left = a.restEnd == null ? null : Math.ceil((a.restEnd - now) / 1000), rang = useRef<number | null>(null)
   useEffect(() => { if (left != null && left <= 0 && rang.current !== a.restEnd) { rang.current = a.restEnd; if (left > -5) beep() } }, [left, a.restEnd])
-  useEffect(() => {
-    let lock: WakeLockSentinel | null = null, off = false
-    const ask = async () => { try { if (!document.hidden && !off) { const l = await navigator.wakeLock?.request('screen'); if (off) void l?.release(); else lock = l ?? null } } catch { /* nem támogatott */ } }
-    void ask(); document.addEventListener('visibilitychange', ask)
-    return () => { off = true; document.removeEventListener('visibilitychange', ask); void lock?.release() }
-  }, [])
+  useWakeLock(true)
   const finish = (stopped: boolean) => {
     update(s => { const { step: _s, restEnd: _r, checks: _c, ...w } = s.active!; s.active = null; if (Object.values(w.ex).some(x => x.sets.length) || !stopped) s.workouts.push({ ...w, done: !stopped, stopped: stopped || undefined, end: Date.now() }) })
   }
@@ -74,12 +72,15 @@ export function Session({ close }: { close: () => void }) {
   </div>
 }
 function List({ title, sub, items, pre, a }: { title: string; sub: string; items: string[]; pre: string; a: Active }) {
-  return <><h1>{title}</h1><p className="muted">{sub}</p><section className="card">{items.map((x, i) => <Check key={i} on={!!a.checks[pre + i]} onChange={b => act(y => { y.checks[pre + i] = b })}>{x}</Check>)}</section></>
+  const [show, setShow] = useState<{ t: string; g: Guide[] } | null>(null)
+  return <><h1>{title}</h1><p className="muted">{sub}</p><section className="card">{items.map((x, i) => { const g = guideOfText(x); return <div className="wrow" key={i}><Check on={!!a.checks[pre + i]} onChange={b => act(y => { y.checks[pre + i] = b })}>{x}</Check>{g[0] && <button aria-label={`Rajz és leírás: ${g[0].name}`} onClick={() => setShow({ t: title, g })}><Figure m={g[0]} small /></button>}</div> })}</section><p className="muted pad">A rajzra koppintva nagyban is látod, leírással.</p>
+    {show && <GuideSheet title={show.t} moves={show.g} onClose={() => setShow(null)} />}</>
 }
 function Ex({ e, a }: { e: Exercise; a: Active }) {
   const { state } = useStore(), l = a.ex[e.id], planned = setsFor(a.week, e), last = lastLog(state.workouts, e.id, l.variant), adv = advise(e, planned, last?.log ?? null, loadOf(a.week).minRir)
-  const main = defaultVariant(a.week, e, state.settings!.equip), slow = a.week >= 7
+  const main = defaultVariant(a.week, e, state.settings!.equip), slow = a.week >= 7, g = guideFor(P.who, e.id, l.variant), [help, setHelp] = useState(false)
   return <><h1>{e.name}</h1><p className="how">{vText(e, l.variant)}</p>
+    {l.sets.length ? <button className="txt wide" onClick={() => setHelp(true)}>Rajz és leírás</button> : <Moves moves={g.moves} text={false} extra={<button className="txt" onClick={() => setHelp(true)}>Hogyan csináld?</button>} />}{help && <GuideSheet title={e.name} moves={g.moves} note={g.note} onClose={() => setHelp(false)} />}
     <dl className="facts"><div><dt>Sorozat</dt><dd>{planned}</dd></div><div><dt>Ismétlés</dt><dd>{e.lo}–{e.hi}</dd>{e.side && <small>/{e.side}</small>}</div><div><dt>RIR</dt><dd>{loadOf(a.week).rirLabel}</dd></div><div><dt>Pihenő</dt><dd>{e.rest}</dd><small>{e.rest === e.restMax ? 'mp' : `–${e.restMax} mp`}</small></div></dl>
     <p className="breath">Erőkifejtésnél kilégzés, visszaengedésnél belégzés. Ne tartsd vissza a levegőt!{slow && ' Leengedés: 3 mp, kontrolláltan.'}</p>
     {!l.sets.length && <Seg label="Gyakorlatváltozat" value={l.variant} onChange={v => act(x => { x.ex[e.id].variant = v })} options={a.week <= 4 ? [['early', 'Alap'], ['alt', 'Ízületkímélő']] : [['early', 'Könnyebb'], ['late', main === 'late' ? 'E heti' : 'Nehezebb'], ['alt', 'Ízületkímélő']]} />}

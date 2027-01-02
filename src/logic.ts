@@ -151,7 +151,7 @@ export function swapsOn(days: Record<string, Day>, date: string, meal: Meal): Re
   return { ...out, ...days[date]?.swaps?.[meal.slot] }
 }
 export const SLOTS = ['Reggeli', 'Ebéd', 'Uzsonna', 'Vacsora']
-export interface CookRow { name: string; h: string; w: string; sum: string; swapped: boolean }
+export interface CookRow { name: string; h: string; w: string; sum: string; swapped: boolean; /** a hozzávaló eredeti neve */ orig: string }
 /** Közös főzés: az ezen a telefonon kiválasztott cserék mindkét adagra érvényesek. */
 export function cookRows(days: Record<string, Day>, date: string, slot: number): CookRow[] {
   const day = dow(date), meal = menuOn(date)[slot], chosen = swapsOn(days, date, meal), mine = findSwaps(meal.desc), times = meal.double ? 2 : 1
@@ -161,7 +161,7 @@ export function cookRows(days: Record<string, Day>, date: string, slot: number):
     let { name, h, w } = x
     if (sw) { const g = SWAPS[sw.group].items, to = g[chosen[sw.key]], k = to[0] / g[sw.item][0]; name = to[1]; h = r(h * k); w = r(w * k) }
     const u = (n: number) => `${fmt(n)} ${x.unit}`
-    return { name, h: u(h), w: u(w), sum: u((h + w) * times), swapped: !!sw }
+    return { name, h: u(h), w: u(w), sum: u((h + w) * times), swapped: !!sw, orig: x.name }
   })
 }
 export const eatenOn = (date: string, d?: Day) => sumMacros([...menuOn(date).filter(m => d?.eaten?.[m.slot]), ...(d?.extra ?? [])])

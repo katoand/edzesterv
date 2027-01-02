@@ -12,3 +12,9 @@ A `dist` mappa teljes tartalmát tedd ki egy HTTPS-címre; almappából is műk�
 
 ## Telepítés iPhone-ra
 Nyisd meg a címet Safariban → Megosztás → Főképernyőhöz adás. Az adatok a címhez kötődnek: címváltás előtt készíts biztonsági mentést.
+
+## Receptek és rajzok
+
+- `src/recipes.ts`: elkészítési javaslatok. A `{hozzávaló}` a `KITCHEN` sorára hivatkozik, ezért a mennyiség egy vagy két főre, dupla adagnál és csere után is onnan jön. Cserénél az `of` mezős lépéseket az `ALT`/`SIDES` táblázat váltja fel.
+- `src/figure.tsx` rajzolja az emberalakot, `src/poses.ts` tartalmazza a pózokat (ízületi pontok), `src/guide.ts` a leírásokat és azt, melyik gyakorlatváltozathoz melyik rajz tartozik.
+- Az összes rajz egy lapon: `npx vite build --ssr scripts/rajzok.tsx --outDir /tmp/rajz && node /tmp/rajz/rajzok.js ki.html`
