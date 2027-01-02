@@ -63,3 +63,5 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
 .steps-list{padding-left:24px;font-size:17px}.steps-list li{margin:10px 0}.sheet table td:not(:first-child),.sheet table th:not(:first-child){text-align:right;white-space:nowrap}
 .cookmode .now{font-size:25px;line-height:1.35;min-height:190px;margin:8px 0 14px}.ktimers{position:sticky;bottom:0;margin-top:14px;display:grid;gap:8px}.ktimers>div{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--card);border-radius:14px;padding:6px 14px}.ktimers span{flex:1;font-size:14px;line-height:1.2}.ktimers b{font-size:26px}.ktimers .over{background:var(--acc);color:var(--on)}.ktimers button{font-weight:600;text-decoration:underline}
 .sheet>header .txt{flex:none}
+.fig .fmat{fill:var(--line);stroke:none}.feye{fill:var(--card)}
+.flabel{fill:var(--mut);font-size:9px;text-anchor:middle}.fig.stack:not(.small)>svg,.session .fig.stack:not(.small)>svg{max-height:270px}

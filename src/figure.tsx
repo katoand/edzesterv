@@ -6,7 +6,7 @@ const LEN = { torso: 46, head: 18, arm: 24, fore: 23, thigh: 36, shin: 36, foot:
 export interface Pose {
   hip: V; /** törzs dőlése a függőlegestől; jobbra előre pozitív */ t?: number; /** fej elfordulása a törzshöz képest */ hd?: number
   h1: V; h2?: V; f1: V; f2?: V; /** lábfej iránya fokban */ a1?: number; a2?: number
-  /** könyök- és térdhajlás iránya (−1…1) */ e1?: number; e2?: number; k1?: number; k2?: number; /** kézzel megadott térdpont */ kn1?: V
+  /** könyök- és térdhajlás iránya (−1…1) */ e1?: number; e2?: number; k1?: number; k2?: number; /** kézzel megadott térdpont */ kn1?: V; kn2?: V
   /** rövidülés (kar, láb, törzs) a néző felé mutató testrészeknél */ la?: number; l1?: number; l2?: number; tl?: number
 }
 export type Prop =
@@ -15,7 +15,7 @@ export type Prop =
   | { k: 'band'; a: string | V; b: string | V; c?: string | V } | { k: 'mini'; side?: boolean } | { k: 'db'; at: string; dir?: 'h' | 'v' | 'e'; off?: V }
 export interface Move {
   name: string; alt: string; front?: boolean; poses: Pose[]; props?: Prop[]; /** ennek az ízületnek az útját mutatja a nyíl */ arrow?: { j: string; off?: V; bow?: number }[]
-  fixed?: { from: V; to: V; bow?: number }[]; circles?: [number, number, number][]; still?: boolean; noNose?: boolean; labels?: string[]
+  fixed?: { from: V; to: V; bow?: number }[]; circles?: [number, number, number][]; still?: boolean; /** szőnyegen, oldalt fekve, arccal a néző felé, kicsit felülről nézve */ lying?: boolean; labels?: string[]
 }
 const rad = (d: number) => d * Math.PI / 180
 function ik(a: V, b: V, l1: number, l2: number, bend: number): { mid: V; end: V; over: number } {
@@ -34,6 +34,7 @@ export function solve(p: Pose, front = false) {
   const A1 = ik(s1, h1, LEN.arm * la, LEN.fore * la, p.e1 ?? 1), A2 = ik(s2, h2, LEN.arm * la, LEN.fore * la, p.e2 ?? (front ? -(p.e1 ?? 1) : p.e1 ?? 1))
   const L1 = ik(p1, f1, LEN.thigh * l1, LEN.shin * l1, p.k1 ?? (front ? 1 : -1)), L2 = ik(p2, f2, LEN.thigh * l2, LEN.shin * l2, p.k2 ?? (front ? -(p.k1 ?? 1) : p.k1 ?? -1))
   if (p.kn1) L1.mid = abs(p.kn1)
+  if (p.kn2) L2.mid = abs(p.kn2)
   const a1 = p.a1 ?? (front ? 130 : 0), a2 = p.a2 ?? (front ? 180 - a1 : a1), F = front ? 8 : LEN.foot, toe = (f: V, x: number): V => [f[0] + F * Math.cos(rad(x)), f[1] + F * Math.sin(rad(x))]
   return { j: { hip: p.hip, sh, head, s1, s2, p1, p2, e1: A1.mid, h1: A1.end, e2: A2.mid, h2: A2.end, k1: L1.mid, f1: L1.end, k2: L2.mid, f2: L2.end, t1: toe(L1.end, a1), t2: toe(L2.end, a2) } as Record<string, V>, a, over: Math.max(A1.over, A2.over, L1.over, L2.over) }
 }
@@ -46,6 +47,7 @@ function lerp(a: Pose, b: Pose, u: number, front: boolean): Pose {
     const def = (q: Pose) => q[k] ?? (k === 'a2' ? (front ? 180 - (q.a1 ?? 130) : q.a1 ?? 0) : k === 'e2' ? (front ? -(q.e1 ?? 1) : q.e1 ?? 1) : k === 'k2' ? (front ? -(q.k1 ?? 1) : q.k1 ?? -1) : k === 'l2' ? (front ? q.l1 ?? 1 : 1) : D[k])
     out[k] = mix(def(a), def(b), u)
   }
+  for (const k of ['kn1', 'kn2'] as const) { const x = a[k], y = b[k]; if (x && y) out[k] = [mix(x[0], y[0], u), mix(x[1], y[1], u)] }
   return out as unknown as Pose
 }
 const P = (...v: V[]) => v.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('')
@@ -75,12 +77,13 @@ function Body({ m, p }: { m: Move; p: Pose }) {
   const { j, a } = solve(p, m.front), far = m.front ? '' : ' far', nose: V = [j.head[0] + 10 * Math.cos(a), j.head[1] + 10 * Math.sin(a)]
   return <>
     <Props props={m.props ?? []} j={j} layer={0} />
-    <path className="ffloor" d="M-60 140H220" />
+    {m.lying ? <path className="fmat" d="M-30 102H146L158 142H-42Z" /> : <path className="ffloor" d="M-60 140H220" />}
     <path className={'farm' + far} d={P(j.s2, j.e2, j.h2)} /><path className={'fleg' + far} d={P(j.p2, j.k2, j.f2)} /><path className={'ffoot' + far} d={P(j.f2, j.t2)} />
     {p.kn1 && <path className="fleg edge" d={P(j.k1, j.f1)} />}{m.front && <path className="fleg" d={P(j.p1, j.k1, j.f1)} />}{m.front && <path className="ffoot" d={P(j.f1, j.t1)} />}
     {m.front ? <path className="ftorso" d={P(j.s1, j.s2, j.p2, j.p1) + 'Z'} /> : <path className="fbody" d={P(j.hip, j.sh)} />}
-    <path className="fneck" d={P(j.sh, j.head)} /><circle className="fhead" cx={j.head[0]} cy={j.head[1]} r={9} />{!m.front && !m.noNose && <circle className="fhead" cx={nose[0]} cy={nose[1]} r={2} />}
-    {!m.front && <><path className="fleg" d={P(j.p1, j.k1, j.f1)} /><path className="ffoot" d={P(j.f1, j.t1)} /></>}
+    <path className="fneck" d={P(j.sh, j.head)} /><circle className="fhead" cx={j.head[0]} cy={j.head[1]} r={9} />{!m.front && !m.lying && <circle className="fhead" cx={nose[0]} cy={nose[1]} r={2} />}
+    {m.lying && [-3.5, 3.5].map(d => <circle key={d} className="feye" cx={j.head[0] - 1} cy={j.head[1] + d} r={1.5} />)}
+    {!m.front && <>{m.lying && <path className="fleg edge" d={P(j.p1, j.k1, j.f1)} />}<path className="fleg" d={P(j.p1, j.k1, j.f1)} /><path className="ffoot" d={P(j.f1, j.t1)} /></>}
     <path className="farm edge" d={P(j.s1, j.e1, j.h1)} /><path className="farm" d={P(j.s1, j.e1, j.h1)} />{m.front && <><path className="farm edge" d={P(j.s2, j.e2, j.h2)} /><path className="farm" d={P(j.s2, j.e2, j.h2)} /></>}
     <Props props={m.props ?? []} j={j} layer={1} />
   </>
@@ -97,6 +100,7 @@ export function bounds(m: Move): [number, number, number, number] {
   for (const p of m.props ?? []) if (p.k === 'db') for (const q of m.poses) { const c = solve(q, m.front).j[p.at]; xs.push(c[0] - 15, c[0] + 15); ys.push(c[1] - 15) }
   m.poses.slice(1).forEach((p, k) => m.arrow?.forEach(r => { for (const q of [m.poses[k], p]) { const c = solve(q, m.front).j[r.j], x = c[0] + (r.off?.[0] ?? 0); xs.push(x - 7, x + 7); ys.push(c[1] + (r.off?.[1] ?? 0) - 7) } }))
   for (const r of m.fixed ?? []) for (const q of [r.from, r.to]) { xs.push(q[0] - 7, q[0] + 7); ys.push(q[1] - 7) }
+  if (m.lying) xs.push(-43, 159)
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), 144]
 }
 /** Mozdulat rajza: fázisok egymás mellett, vagy lejátszva. */
@@ -111,16 +115,18 @@ export function Figure({ m, play = true, small, extra }: { m: Move; play?: boole
     id = requestAnimationFrame(f); return () => cancelAnimationFrame(id)
   }, [on, m])
   const [x0, y0, x1, y1] = bounds(m), W = Math.max(x1 - x0, 96), ox = (x0 + x1 - W) / 2, H = y1 - y0, gap = 10, n = on ? 1 : m.poses.length, i = Math.min(Math.floor(u), m.poses.length - 2)
-  return <figure className={'fig' + (small ? ' small' : '')}>
-    <svg viewBox={`0 0 ${n * W + (n - 1) * gap} ${H}`} role="img" aria-label={m.alt}>
-      {(on ? [lerp(m.poses[i], m.poses[i + 1], u - i, !!m.front)] : m.poses).map((p, k) => <svg key={k} x={k * (W + gap)} y={0} width={W} height={H} viewBox={`${ox} ${y0} ${W} ${H}`}>
+  const labels = m.labels ?? (m.poses.length === 3 ? ['Kiindulás', 'Y', 'T'] : ['Kiindulás', 'Véghelyzet']), stack = m.lying && !on, row = H + 20
+  return <figure className={'fig' + (small ? ' small' : '') + (stack ? ' stack' : '')}>
+    <svg viewBox={stack ? `0 0 ${W} ${n * row}` : `0 0 ${n * W + (n - 1) * gap} ${H}`} role="img" aria-label={m.alt}>
+      {(on ? [lerp(m.poses[i], m.poses[i + 1], u - i, !!m.front)] : m.poses).map((p, k) => <svg key={k} x={stack ? 0 : k * (W + gap)} y={stack ? k * row : 0} width={W} height={H} viewBox={`${ox} ${y0} ${W} ${H}`}>
         <Body m={m} p={p} />
         {!on && k > 0 && m.arrow?.map((r, q) => { const a = solve(m.poses[k - 1], m.front).j[r.j], b = solve(p, m.front).j[r.j], o = r.off ?? [0, 0]; return <Arrow key={q} from={[a[0] + o[0], a[1] + o[1]]} to={[b[0] + o[0], b[1] + o[1]]} bow={r.bow} /> })}
         {k === m.poses.length - 1 && !on && m.fixed?.map((r, q) => <Arrow key={q} {...r} />)}
         {m.circles?.map(([x, y, r], q) => <g key={q}><path className="farrow" d={`M${x + r} ${y}A${r} ${r} 0 1 1 ${x} ${y - r}l-5 -4m5 4l-4 5`} /></g>)}
       </svg>)}
+      {stack && labels.map((l, k) => <text key={l} className="flabel" x={W / 2} y={k * row + H + 10}>{l}</text>)}
     </svg>
-    {!small && !on && m.poses.length > 1 && <figcaption>{(m.labels ?? (m.poses.length === 3 ? ['Kiindulás', 'Y', 'T'] : ['Kiindulás', 'Véghelyzet'])).map(l => <span key={l}>{l}</span>)}</figcaption>}
+    {!small && !on && !stack && m.poses.length > 1 && <figcaption>{labels.map(l => <span key={l}>{l}</span>)}</figcaption>}
     {(can || extra) && <div className="figbtn">{can && <button className="txt" onClick={() => setOn(!on)}>{on ? 'Leállítás' : 'Mozgás lejátszása'}</button>}{extra}</div>}
   </figure>
 }
